@@ -1,7 +1,7 @@
 import React, { useCallback, useRef, useEffect } from 'react';
 import MonacoEditor, { OnMount } from '@monaco-editor/react';
 import { useAppStore } from '@/store/useAppStore';
-import * as monaco from 'monaco-editor';
+import { monaco } from '@/monaco';
 
 export const CodeEditor: React.FC = () => {
   const { code, setCode, theme, fontSize, debuggerState, toggleBreakpoint } = useAppStore();

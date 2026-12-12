@@ -151,10 +151,21 @@ npm run build    # Production build
 npm test         # Run tests
 ```
 
+## Distribution
+
+The production build includes the local Monaco editor and its worker. Both
+development and production replace Monaco's embedded DOMPurify with the
+version locked by npm. When updating Monaco, check the import path in
+`vite.config.ts` and run `npm audit --omit=dev` and `npm run build`.
+
+The build generates [third-party notices](https://kumakumapon.github.io/mruby-editor/THIRD_PARTY_NOTICES.txt)
+in `dist/THIRD_PARTY_NOTICES.txt` from bundled packages and additional notices
+for embedded components and assets. Keep this file with the deployed app.
+
 ## Tech Stack
 
 - React 18 + TypeScript
-- Vite 5
+- Vite 8
 - Monaco Editor
 - Zustand (state management)
 - Tailwind CSS

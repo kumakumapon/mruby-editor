@@ -6,7 +6,7 @@ vi.mock('@monaco-editor/react', () => ({
   default: ({ value, onChange }: { value: string; onChange: (s: string) => void }) =>
     <textarea aria-label="Ruby" value={value} onChange={e => onChange(e.target.value)} />
 }));
-vi.mock('monaco-editor', () => ({}));
+vi.mock('@/monaco', () => ({ monaco: {} }));
 
 const draft = 'puts "下書きA"';
 const shared = 'puts "共有B"';
