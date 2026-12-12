@@ -6,6 +6,9 @@ import { storage } from '@/utils/storage';
 let consoleEntryCounter = 0;
 
 interface AppStore extends EditorState {
+  isShared: boolean;
+  openSharedCode: (code: string) => void;
+  replaceDraft: () => boolean;
   setCode: (code: string) => void;
   setTheme: (theme: 'vs-dark' | 'vs-light') => void;
   setFontSize: (size: number) => void;
@@ -39,8 +42,16 @@ export const useAppStore = create<AppStore>((set, get) => ({
   theme: 'vs-dark',
   fontSize: 14,
 
+  isShared: false,
+  openSharedCode: (code) => set({ code, isShared: true }),
+  replaceDraft: () => {
+    const { code, isShared } = get();
+    if (!isShared || !storage.saveCode(code)) return false;
+    set({ isShared: false });
+    return true;
+  },
   setCode: (code) => {
-    storage.saveCode(code);
+    if (!get().isShared) storage.saveCode(code);
     set({ code });
   },
   setTheme: (theme) => set({ theme }),

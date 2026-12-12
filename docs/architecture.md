@@ -222,8 +222,8 @@ flowchart LR
 
 ```
 初期化時に window.location.hash を読む
-  → Base64 デコード → decodeURIComponent → setCode()
-  → 履歴からハッシュを除去
+  → Base64 デコード → decodeURIComponent → openSharedCode()
+  → 履歴からハッシュを除去（再読み込みすると保存済みの下書きに戻る）
 ```
 
 #### `handleRun()`
@@ -303,6 +303,7 @@ stateDiagram-v2
 | プロパティ | 型 | 説明 |
 |---|---|---|
 | `code` | `string` | 現在のエディタコード |
+| `isShared` | `boolean` | 共有リンクから開いたタブで自動保存を停止している間は true |
 | `language` | `'ruby'` | 言語 (固定) |
 | `theme` | `'vs-dark' \| 'vs-light'` | エディタテーマ |
 | `fontSize` | `number` | フォントサイズ |
@@ -317,9 +318,14 @@ stateDiagram-v2
 #### `setCode(code)`
 
 ```
-localStorage に保存 (storage.saveCode)
+isShared が false の場合のみ localStorage に保存 (storage.saveCode)
 Zustand state に code をセット
 ```
+
+#### `openSharedCode(code)` / `replaceDraft()`
+
+`openSharedCode` は共有コードをストアに読み込み、`isShared` を true にする。
+「下書きに置き換える」で `replaceDraft` が現在のコードを保存し、成功した場合だけ自動保存を再開する。
 
 #### `setTheme(theme)` / `setFontSize(size)`
 
@@ -1207,11 +1213,11 @@ code を行ごとに split
 
 `localStorage` へのコード永続化をラップするシンプルなユーティリティオブジェクトです。
 
-#### `storage.saveCode(code)`
+#### `storage.saveCode(code): boolean`
 
 ```
-localStorage.setItem('mruby-code', code) でコードを保存
-エラーが発生した場合は console.error でログ出力
+localStorage.setItem('mruby-code', code) でコードを保存し、成功時は true を返す
+エラーが発生した場合は console.error でログ出力し、false を返す
 ```
 
 #### `storage.loadCode(): string`
@@ -1271,8 +1277,10 @@ sequenceDiagram
 
     User->>Editor: コード入力
     Editor->>useAppStore: setCode(value)
-    useAppStore->>storage: saveCode(code)
-    storage->>localStorage: setItem('mruby-code', code)
+    opt 通常の下書き編集中
+        useAppStore->>storage: saveCode(code)
+        storage->>localStorage: setItem('mruby-code', code)
+    end
     useAppStore->>useAppStore: state.code を更新
 ```
 
