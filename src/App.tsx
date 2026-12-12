@@ -10,6 +10,9 @@ export const App: React.FC = () => {
   const {
     code,
     setCode,
+    isShared,
+    openSharedCode,
+    replaceDraft,
     executeCode,
     isExecuting,
     clearOutput,
@@ -23,6 +26,7 @@ export const App: React.FC = () => {
   const [showDebugger, setShowDebugger] = useState(false);
   const [showExamples, setShowExamples] = useState(false);
   const [shareToast, setShareToast] = useState<string | null>(null);
+  const [draftSaveFailed, setDraftSaveFailed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // URLハッシュからコードを復元
@@ -31,13 +35,13 @@ export const App: React.FC = () => {
     if (hash) {
       try {
         const decoded = decodeURIComponent(atob(hash));
-        setCode(decoded);
+        openSharedCode(decoded);
         window.history.replaceState(null, '', window.location.pathname);
       } catch {
         // 無効なハッシュは無視
       }
     }
-  }, [setCode]);
+  }, [openSharedCode]);
 
   const handleRun = useCallback(() => {
     executeCode(code);
@@ -217,6 +221,22 @@ export const App: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {isShared && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 rounded bg-amber-900/30 px-3 py-2 text-sm text-amber-100">
+            <span>共有コードは自動保存されません。再読み込みすると編集内容は失われます。</span>
+            <button
+              type="button"
+              onClick={() => setDraftSaveFailed(!replaceDraft())}
+              className="rounded bg-amber-300 px-3 py-1 font-semibold text-slate-950 hover:bg-amber-200"
+            >
+              下書きに置き換える
+            </button>
+            {draftSaveFailed && (
+              <span role="alert">下書きを保存できませんでした。必要なコードはダウンロードしてください。</span>
+            )}
+          </div>
+        )}
 
         {shareToast && (
           <div className="mt-2 flex items-center gap-2 text-sm text-blue-300 bg-blue-900/30 px-3 py-1.5 rounded w-fit">

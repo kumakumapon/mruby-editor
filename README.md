@@ -26,6 +26,15 @@ not intended to provide full Ruby or mruby compatibility.
 - ✅ No server required (fully static)
 - ✅ Offline capable
 
+## Shared links and drafts
+
+Normal edits autosave to a draft in this browser. Opening a shared link lets you
+edit, run, and download the shared code without changing that draft. Reloading
+the tab discards the shared edits and opens your saved draft.
+
+Choose **下書きに置き換える** (Replace draft) to overwrite the browser's draft
+with the current editor contents and resume autosave in that tab.
+
 ## Supported Ruby Subset Features
 
 ### Output
