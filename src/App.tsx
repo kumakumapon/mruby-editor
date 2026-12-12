@@ -119,7 +119,7 @@ export const App: React.FC = () => {
 
       <header className="app-header bg-gradient-to-r from-slate-900 to-slate-800 border-b border-slate-700 px-3 md:px-6 py-3 md:py-4">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 mr-auto">
+          <div className="flex flex-wrap items-center gap-2 mr-auto">
             <h1 className="text-lg md:text-2xl font-bold text-white whitespace-nowrap">
               Ruby Subset Editor
             </h1>
@@ -132,6 +132,16 @@ export const App: React.FC = () => {
             >
               非公式 / Unofficial
             </span>
+            {import.meta.env.PROD && (
+              <a
+                href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-slate-300 underline hover:text-white"
+              >
+                ライセンス
+              </a>
+            )}
           </div>
 
           <div className="flex gap-2 flex-wrap">
